@@ -87,7 +87,16 @@ footer button{color:#fff!important}
   <button id="tabK" style="font-size:.8rem;border:0;background:none;color:var(--soft)">المطبخ</button>
 </footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-firestore-compat.js"></script>
 <script>
+// الصق إعدادات Firebase هنا
+const FIREBASE={
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  appId: ""
+};
 const MENU=[["m0", "🍔", "برجر لحم", 7, 12, "برجر"], ["m1", "🍔", "برجر لحم دبل", 12, 12, ""], ["m2", "🍔", "برجر دجاج", 7, 12, ""], ["m3", "🍔", "برجر دجاج كرسبي", 8, 12, ""], ["m4", "🍔", "برجر لحم بالبيض", 10, 12, ""], ["m5", "🌯", "زنجر دجاج صغير", 8, 10, "سندويتشات"], ["m6", "🌯", "زنجر دجاج كبير", 13, 10, ""], ["m7", "🌯", "هوت دوج جامبو", 12, 10, ""], ["m8", "🌯", "هوت دوج توست", 11, 10, ""], ["m9", "🌯", "توست كرسبي دجاج", 11, 10, ""], ["m10", "🌯", "جامبو كودو", 13, 10, ""], ["m11", "🌯", "سندوتش تساليز كودو", 13, 10, ""], ["m12", "🌯", "تساليز كلوب دجاج سبيشل", 13, 10, ""], ["m13", "🌯", "كلوب دجاج", 12, 10, ""], ["m14", "🌯", "تورتيلا تساليز بوكس", 15, 10, ""], ["m15", "🍟", "بطاطس صغير", 3, 8, "أطباق جانبية"], ["m16", "🍟", "بطاطس كبير", 5, 8, ""], ["m17", "🍟", "داينامايت فرايز", 12, 8, ""], ["m18", "🍗", "أجنحة الدجاج", 12, 8, ""], ["m19", "🥤", "كنزا", 2, 2, "مشروبات"], ["m20", "🥤", "كولا", 3, 2, ""], ["m21", "🧃", "عصير ربيع", 2.5, 2, ""], ["m22", "💧", "ماء", 1, 2, ""]];
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
@@ -236,7 +245,7 @@ $("g3").onclick=()=>{
 function local(){db=null;loaded=true;$("msg").textContent="وضع التجربة: الطلبات على هذا الجهاز فقط ولا تُحفظ.";drawMenu();render()}
 drawMenu();tick();setInterval(tick,1000);
 (async()=>{
-  try{db=window.claude?await claude.use("db"):null}catch(e){db=null}
+  try{if(FIREBASE.projectId){firebase.initializeApp(FIREBASE);db=firebase.firestore()}}catch(e){db=null}
   if(!db)return local();
   db.collection("orders").onSnapshot(s=>{
     orders=s.docs.map(d=>({id:d.id,...d.data()}));
